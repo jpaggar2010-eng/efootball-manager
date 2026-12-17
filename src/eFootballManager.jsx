@@ -1752,10 +1752,32 @@ export default function App() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
         {tab === 'competitions' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-black tracking-tight text-[#0A0A0A]">
                 Torneos y Temporadas
               </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setShowCreateSeason(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0A0A0A] text-white text-xs font-bold hover:bg-neutral-800 transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  Nueva temporada
+                </button>
+                <button
+                  onClick={() => setShowCreateQuick(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E5E5] text-[#0A0A0A] text-xs font-bold hover:border-[#0A0A0A] transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  Torneo rápido
+                </button>
+                <button
+                  onClick={handleLoadSample}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-100 text-neutral-700 text-xs font-bold hover:bg-neutral-200 transition-colors"
+                >
+                  Cargar ejemplo
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1773,7 +1795,18 @@ export default function App() {
                       {data.competitions.filter((c) => c.seasonId === season.id).length} competiciones
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-neutral-400" />
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteSeason(season.id);
+                      }}
+                      className="text-xs font-bold text-red-500 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50"
+                    >
+                      Eliminar
+                    </button>
+                    <ChevronRight className="w-4 h-4 text-neutral-400" />
+                  </div>
                 </div>
               ))}
 
@@ -1791,7 +1824,18 @@ export default function App() {
                       {comp.type || 'competición'}
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-neutral-400" />
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteQuickComp(comp.id);
+                      }}
+                      className="text-xs font-bold text-red-500 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50"
+                    >
+                      Eliminar
+                    </button>
+                    <ChevronRight className="w-4 h-4 text-neutral-400" />
+                  </div>
                 </div>
               ))}
             </div>
@@ -1803,7 +1847,7 @@ export default function App() {
                   No hay competiciones cargadas todavía
                 </p>
                 <p className="text-xs text-neutral-500 mt-1">
-                  Los datos sincronizados desde Firebase aparecerán aquí.
+                  Pulsa «Cargar ejemplo», «Nueva temporada» o «Torneo rápido» para empezar.
                 </p>
               </div>
             )}
@@ -1813,42 +1857,80 @@ export default function App() {
         {tab === 'players' && (
           <PlayersView
             players={data?.players || []}
-            onAdd={() => {}}
-            onDelete={() => {}}
+            onAdd={addPlayer}
+            onDelete={deletePlayer}
           />
         )}
 
         {tab === 'stats' && (
-          <div className="bg-white border border-[#E5E5E5] rounded-2xl p-6">
-            <h2 className="text-lg font-black tracking-tight text-[#0A0A0A] mb-4">
-              Resumen de Estadísticas
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
-                <p className="text-xs font-semibold text-neutral-500">Jugadores</p>
-                <p className="text-2xl font-black text-[#0A0A0A] mt-1">
-                  {(data?.players || []).length}
-                </p>
-              </div>
-              <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
-                <p className="text-xs font-semibold text-neutral-500">Temporadas</p>
-                <p className="text-2xl font-black text-[#0A0A0A] mt-1">
-                  {(data?.seasons || []).length}
-                </p>
-              </div>
-              <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
-                <p className="text-xs font-semibold text-neutral-500">Competiciones</p>
-                <p className="text-2xl font-black text-[#0A0A0A] mt-1">
-                  {(data?.competitions || []).length}
-                </p>
-              </div>
-              <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
-                <p className="text-xs font-semibold text-neutral-500">Partidos</p>
-                <p className="text-2xl font-black text-[#0A0A0A] mt-1">
-                  {(data?.matches || []).length}
-                </p>
+          <div className="space-y-6">
+            <div className="bg-white border border-[#E5E5E5] rounded-2xl p-6">
+              <h2 className="text-lg font-black tracking-tight text-[#0A0A0A] mb-4">
+                Resumen de Estadísticas
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
+                  <p className="text-xs font-semibold text-neutral-500">Jugadores</p>
+                  <p className="text-2xl font-black text-[#0A0A0A] mt-1">
+                    {(data?.players || []).length}
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
+                  <p className="text-xs font-semibold text-neutral-500">Temporadas</p>
+                  <p className="text-2xl font-black text-[#0A0A0A] mt-1">
+                    {(data?.seasons || []).length}
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
+                  <p className="text-xs font-semibold text-neutral-500">Competiciones</p>
+                  <p className="text-2xl font-black text-[#0A0A0A] mt-1">
+                    {(data?.competitions || []).length}
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
+                  <p className="text-xs font-semibold text-neutral-500">Partidos</p>
+                  <p className="text-2xl font-black text-[#0A0A0A] mt-1">
+                    {(data?.matches || []).length}
+                  </p>
+                </div>
               </div>
             </div>
+
+            {historicalRanking.length > 0 && (
+              <div className="bg-white border border-[#E5E5E5] rounded-2xl p-6 overflow-x-auto">
+                <h3 className="text-base font-black tracking-tight text-[#0A0A0A] mb-3">
+                  Ranking Histórico
+                </h3>
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E5E5E5] text-neutral-500">
+                      <th className="py-2 pr-4 font-bold">Jugador</th>
+                      <th className="py-2 px-2 font-bold text-center">Títulos</th>
+                      <th className="py-2 px-2 font-bold text-center">Ligas</th>
+                      <th className="py-2 px-2 font-bold text-center">Copas</th>
+                      <th className="py-2 px-2 font-bold text-center">Supercopas</th>
+                      <th className="py-2 px-2 font-bold text-center">PJ</th>
+                      <th className="py-2 px-2 font-bold text-center">Victorias</th>
+                      <th className="py-2 pl-2 font-bold text-center">Goles</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historicalRanking.map((r) => (
+                      <tr key={r.playerId} className="border-b border-neutral-100 last:border-0">
+                        <td className="py-2.5 pr-4 font-bold text-[#0A0A0A]">{r.playerName}</td>
+                        <td className="py-2.5 px-2 text-center font-black">{r.totalTitles}</td>
+                        <td className="py-2.5 px-2 text-center">{r.ligas}</td>
+                        <td className="py-2.5 px-2 text-center">{r.copas}</td>
+                        <td className="py-2.5 px-2 text-center">{r.supercopas}</td>
+                        <td className="py-2.5 px-2 text-center">{r.pj}</td>
+                        <td className="py-2.5 px-2 text-center">{r.wins}</td>
+                        <td className="py-2.5 pl-2 text-center">{r.goals}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
       </main>
