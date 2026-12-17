@@ -1700,7 +1700,159 @@ export default function App() {
                 : 'Conectando...'}
             </div>
           </div>
+          </div>
         </div>
+      </header>
+
+      {/* NAVEGACIÓN PRINCIPAL */}
+      <nav className="bg-white border-b border-[#E5E5E5]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-2 overflow-x-auto">
+          <button
+            onClick={() => {
+              setTab('competitions');
+              setSelectedSeasonId(null);
+              setSelectedCompId(null);
+            }}
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-colors whitespace-nowrap ${
+              tab === 'competitions'
+                ? 'border-[#0A0A0A] text-[#0A0A0A]'
+                : 'border-transparent text-neutral-500 hover:text-[#0A0A0A]'
+            }`}
+          >
+            <Trophy className="w-4 h-4" />
+            Competiciones
+          </button>
+
+          <button
+            onClick={() => setTab('players')}
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-colors whitespace-nowrap ${
+              tab === 'players'
+                ? 'border-[#0A0A0A] text-[#0A0A0A]'
+                : 'border-transparent text-neutral-500 hover:text-[#0A0A0A]'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            Jugadores
+          </button>
+
+          <button
+            onClick={() => setTab('stats')}
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-colors whitespace-nowrap ${
+              tab === 'stats'
+                ? 'border-[#0A0A0A] text-[#0A0A0A]'
+                : 'border-transparent text-neutral-500 hover:text-[#0A0A0A]'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" />
+            Estadísticas
+          </button>
+        </div>
+      </nav>
+
+      {/* CONTENIDO PRINCIPAL */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+        {tab === 'competitions' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-black tracking-tight text-[#0A0A0A]">
+                Torneos y Temporadas
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {(data?.seasons || []).map((season) => (
+                <div
+                  key={season.id}
+                  onClick={() => setSelectedSeasonId(season.id)}
+                  className="bg-white border border-[#E5E5E5] rounded-2xl p-4 cursor-pointer hover:border-[#0A0A0A] transition-colors flex items-center justify-between"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-[#0A0A0A]">
+                      {season.name || 'Temporada'}
+                    </p>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      {data.competitions.filter((c) => c.seasonId === season.id).length} competiciones
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-neutral-400" />
+                </div>
+              ))}
+
+              {quickComps.map((comp) => (
+                <div
+                  key={comp.id}
+                  onClick={() => setSelectedCompId(comp.id)}
+                  className="bg-white border border-[#E5E5E5] rounded-2xl p-4 cursor-pointer hover:border-[#0A0A0A] transition-colors flex items-center justify-between"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-[#0A0A0A]">
+                      {comp.name || 'Torneo rápido'}
+                    </p>
+                    <p className="text-xs text-neutral-500 mt-0.5 capitalize">
+                      {comp.type || 'competición'}
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-neutral-400" />
+                </div>
+              ))}
+            </div>
+
+            {(!data?.seasons?.length && !quickComps.length) && (
+              <div className="bg-white border border-dashed border-neutral-300 rounded-2xl p-8 text-center">
+                <Trophy className="w-8 h-8 text-neutral-300 mx-auto mb-2" />
+                <p className="text-sm font-bold text-neutral-700">
+                  No hay competiciones cargadas todavía
+                </p>
+                <p className="text-xs text-neutral-500 mt-1">
+                  Los datos sincronizados desde Firebase aparecerán aquí.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === 'players' && (
+          <PlayersView
+            players={data?.players || []}
+            onAdd={() => {}}
+            onDelete={() => {}}
+          />
+        )}
+
+        {tab === 'stats' && (
+          <div className="bg-white border border-[#E5E5E5] rounded-2xl p-6">
+            <h2 className="text-lg font-black tracking-tight text-[#0A0A0A] mb-4">
+              Resumen de Estadísticas
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
+                <p className="text-xs font-semibold text-neutral-500">Jugadores</p>
+                <p className="text-2xl font-black text-[#0A0A0A] mt-1">
+                  {(data?.players || []).length}
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
+                <p className="text-xs font-semibold text-neutral-500">Temporadas</p>
+                <p className="text-2xl font-black text-[#0A0A0A] mt-1">
+                  {(data?.seasons || []).length}
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
+                <p className="text-xs font-semibold text-neutral-500">Competiciones</p>
+                <p className="text-2xl font-black text-[#0A0A0A] mt-1">
+                  {(data?.competitions || []).length}
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
+                <p className="text-xs font-semibold text-neutral-500">Partidos</p>
+                <p className="text-2xl font-black text-[#0A0A0A] mt-1">
+                  {(data?.matches || []).length}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
 
       {toast && (
         <div className="fixed bottom-5 right-5 z-50">
@@ -1718,7 +1870,6 @@ export default function App() {
           </div>
         </div>
       )}
-        </header>
     </div>
   );
 }
