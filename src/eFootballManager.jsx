@@ -1269,10 +1269,13 @@ export default function App() {
     showToast(`Jugador "${clean}" añadido`);
   };
 
-  const deletePlayer = (playerId) => {
+  const deletePlayer = (playerOrId) => {
+    const targetId = typeof playerOrId === 'object' && playerOrId !== null
+      ? playerOrId.id
+      : playerOrId;
     setData((prev) => ({
       ...prev,
-      players: prev.players.filter((p) => p.id !== playerId),
+      players: prev.players.filter((p) => String(p.id) !== String(targetId)),
     }));
     showToast('Jugador eliminado del registro global');
   };
