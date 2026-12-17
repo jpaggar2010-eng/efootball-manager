@@ -1701,7 +1701,6 @@ export default function App() {
             </div>
           </div>
           </div>
-        </div>
       </header>
 
       {/* NAVEGACIÓN PRINCIPAL */}
