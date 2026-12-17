@@ -1750,7 +1750,41 @@ export default function App() {
 
       {/* CONTENIDO PRINCIPAL */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
-        {tab === 'competitions' && (
+        {tab === 'competitions' && selectedComp && (
+          <CompetitionView
+            comp={selectedComp}
+            matches={data.matches.filter((m) => m.competitionId === selectedComp.id)}
+            seasonComps={
+              selectedComp.seasonId
+                ? data.competitions.filter((c) => c.seasonId === selectedComp.seasonId)
+                : []
+            }
+            onBack={() => setSelectedCompId(null)}
+            onOpenMatch={(match) => setActiveMatch(match)}
+            onFinishLeague={() => handleFinishLeague(selectedComp.id)}
+            onGeneratePlayoffs={() => handleGeneratePlayoffs(selectedComp.id)}
+            onAdvanceRound={(winners, nextRoundName, nextOrder) =>
+              handleAdvanceRound(selectedComp.id, winners, nextRoundName, nextOrder)
+            }
+            onGenerateSupercopa={() =>
+              selectedComp.seasonId && handleGenerateSupercopa(selectedComp.seasonId)
+            }
+          />
+        )}
+
+        {tab === 'competitions' && !selectedComp && selectedSeason && (
+          <SeasonView
+            season={selectedSeason}
+            competitions={data.competitions.filter((c) => c.seasonId === selectedSeason.id)}
+            matches={data.matches}
+            onBack={() => setSelectedSeasonId(null)}
+            onSelectComp={(compId) => setSelectedCompId(compId)}
+            onDeleteSeason={() => deleteSeason(selectedSeason.id)}
+            onGenerateSupercopa={() => handleGenerateSupercopa(selectedSeason.id)}
+          />
+        )}
+
+        {tab === 'competitions' && !selectedComp && !selectedSeason && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-black tracking-tight text-[#0A0A0A]">
@@ -1840,7 +1874,7 @@ export default function App() {
               ))}
             </div>
 
-            {(!data?.seasons?.length && !quickComps.length) && (
+            {!data?.seasons?.length && !quickComps.length && (
               <div className="bg-white border border-dashed border-neutral-300 rounded-2xl p-8 text-center">
                 <Trophy className="w-8 h-8 text-neutral-300 mx-auto mb-2" />
                 <p className="text-sm font-bold text-neutral-700">
@@ -1862,78 +1896,55 @@ export default function App() {
           />
         )}
 
-        {tab === 'stats' && (
-          <div className="space-y-6">
-            <div className="bg-white border border-[#E5E5E5] rounded-2xl p-6">
-              <h2 className="text-lg font-black tracking-tight text-[#0A0A0A] mb-4">
-                Resumen de Estadísticas
-              </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
-                  <p className="text-xs font-semibold text-neutral-500">Jugadores</p>
-                  <p className="text-2xl font-black text-[#0A0A0A] mt-1">
-                    {(data?.players || []).length}
-                  </p>
-                </div>
-                <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
-                  <p className="text-xs font-semibold text-neutral-500">Temporadas</p>
-                  <p className="text-2xl font-black text-[#0A0A0A] mt-1">
-                    {(data?.seasons || []).length}
-                  </p>
-                </div>
-                <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
-                  <p className="text-xs font-semibold text-neutral-500">Competiciones</p>
-                  <p className="text-2xl font-black text-[#0A0A0A] mt-1">
-                    {(data?.competitions || []).length}
-                  </p>
-                </div>
-                <div className="p-4 rounded-xl bg-neutral-50 border border-[#E5E5E5]">
-                  <p className="text-xs font-semibold text-neutral-500">Partidos</p>
-                  <p className="text-2xl font-black text-[#0A0A0A] mt-1">
-                    {(data?.matches || []).length}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {historicalRanking.length > 0 && (
-              <div className="bg-white border border-[#E5E5E5] rounded-2xl p-6 overflow-x-auto">
-                <h3 className="text-base font-black tracking-tight text-[#0A0A0A] mb-3">
-                  Ranking Histórico
-                </h3>
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#E5E5E5] text-neutral-500">
-                      <th className="py-2 pr-4 font-bold">Jugador</th>
-                      <th className="py-2 px-2 font-bold text-center">Títulos</th>
-                      <th className="py-2 px-2 font-bold text-center">Ligas</th>
-                      <th className="py-2 px-2 font-bold text-center">Copas</th>
-                      <th className="py-2 px-2 font-bold text-center">Supercopas</th>
-                      <th className="py-2 px-2 font-bold text-center">PJ</th>
-                      <th className="py-2 px-2 font-bold text-center">Victorias</th>
-                      <th className="py-2 pl-2 font-bold text-center">Goles</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {historicalRanking.map((r) => (
-                      <tr key={r.playerId} className="border-b border-neutral-100 last:border-0">
-                        <td className="py-2.5 pr-4 font-bold text-[#0A0A0A]">{r.playerName}</td>
-                        <td className="py-2.5 px-2 text-center font-black">{r.totalTitles}</td>
-                        <td className="py-2.5 px-2 text-center">{r.ligas}</td>
-                        <td className="py-2.5 px-2 text-center">{r.copas}</td>
-                        <td className="py-2.5 px-2 text-center">{r.supercopas}</td>
-                        <td className="py-2.5 px-2 text-center">{r.pj}</td>
-                        <td className="py-2.5 px-2 text-center">{r.wins}</td>
-                        <td className="py-2.5 pl-2 text-center">{r.goals}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
+        {tab === 'stats' && <RankingView ranking={historicalRanking} />}
       </main>
+
+      {/* MODALES */}
+      {showCreateSeason && (
+        <CreateSeasonModal
+          players={data?.players || []}
+          nextNumber={(data?.seasons?.length || 0) + 1}
+          onClose={() => setShowCreateSeason(false)}
+          onCreated={(newSeason, newComps, newMatches) => {
+            setData((prev) => ({
+              ...prev,
+              seasons: [...prev.seasons, newSeason],
+              competitions: [...prev.competitions, ...newComps],
+              matches: [...prev.matches, ...newMatches],
+            }));
+            setShowCreateSeason(false);
+            setSelectedSeasonId(newSeason.id);
+          }}
+          showToast={showToast}
+        />
+      )}
+
+      {showCreateQuick && (
+        <CreateQuickCompModal
+          players={data?.players || []}
+          onClose={() => setShowCreateQuick(false)}
+          onCreated={(newComp, newMatches) => {
+            setData((prev) => ({
+              ...prev,
+              competitions: [...prev.competitions, newComp],
+              matches: [...prev.matches, ...newMatches],
+            }));
+            setShowCreateQuick(false);
+            setSelectedCompId(newComp.id);
+          }}
+          showToast={showToast}
+        />
+      )}
+
+      {activeMatch && (
+        <MatchModal
+          match={activeMatch}
+          comp={data.competitions.find((c) => c.id === activeMatch.competitionId)}
+          onClose={() => setActiveMatch(null)}
+          onSave={handleSaveMatch}
+          showToast={showToast}
+        />
+      )}
 
       {toast && (
         <div className="fixed bottom-5 right-5 z-50">
