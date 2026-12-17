@@ -1718,7 +1718,8 @@ export default function App() {
             <span>{toast.message}</span>
           </div>
         </div>
-      )}
+      ))}
+        </div>
     </header>
   );
 }
