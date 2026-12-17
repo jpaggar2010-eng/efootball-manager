@@ -1719,8 +1719,8 @@ export default function App() {
           </div>
         </div>
       )}
-        </div>
-    </header>
+        </header>
+    </div>
   );
 }
 
